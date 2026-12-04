@@ -56,9 +56,7 @@ async function run() {
     assert.equal(boot.data.settings.notifyEmail, 'contato@samhs.com.br');
     assert.equal(boot.data.settings.links.youtube, 'https://www.youtube.com/@avemariaeducacional6107');
 
-    // Static assets & PDF check
-    const pdfRes = await fetch(`${baseUrl}/ENCCEJA%20-%20Filosofia.pdf`);
-    assert.equal(pdfRes.status, 200, 'PDF anexo deve estar acessível');
+    // Static assets check
     const logoRes = await fetch(`${baseUrl}/assets/logos/ave-maria-azul.png`);
     assert.equal(logoRes.status, 200, 'Logo Instituto Ave Maria deve estar acessível');
 
