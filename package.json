@@ -1,0 +1,28 @@
+{
+  "name": "instituto-ave-maria-homeschool",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Plataforma de curso dinâmico Homeschool & Ecossistema Ave Maria com pré-inscrição 2FA, avaliações, certificado com QR Code e painel administrativo.",
+  "scripts": {
+    "dev:client": "vite",
+    "dev:server": "node server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test:e2e": "node server/test_e2e.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "html2canvas": "^1.4.1",
+    "lucide-react": "^0.475.0",
+    "nodemailer": "^6.10.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.1.0"
+  }
+}
