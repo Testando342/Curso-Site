@@ -13,7 +13,10 @@ import {
 import { api } from '../api.js';
 
 export default function CourseWorkspace({
-  modules,
+  modules = [],
+  loadingModules = false,
+  bootstrapError = '',
+  onRetryBootstrap,
   user,
   initialModuleId,
   initialTab = 'modules',
@@ -21,8 +24,9 @@ export default function CourseWorkspace({
   onOpenPreReg,
   onOpenCertificate
 }) {
+  const safeModules = Array.isArray(modules) ? modules : [];
   const [activeTab, setActiveTab] = useState(initialTab); // 'modules' | 'profile' | 'whatsapp'
-  const [activeModuleId, setActiveModuleId] = useState(initialModuleId || modules[0]?.id || 'mod-1');
+  const [activeModuleId, setActiveModuleId] = useState(initialModuleId || safeModules[0]?.id || 'mod-1');
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [quizFeedback, setQuizFeedback] = useState({});
   const [submittingQuiz, setSubmittingQuiz] = useState(false);
@@ -90,9 +94,9 @@ export default function CourseWorkspace({
     }
   }, [user]);
 
-  const currentMod = modules.find((m) => m.id === activeModuleId) || modules[0];
+  const currentMod = safeModules.find((m) => m.id === activeModuleId) || safeModules[0];
   const progress = user?.progress || {
-    totalQuestions: modules.reduce((a, m) => a + (m.questions?.length || 0), 0),
+    totalQuestions: safeModules.reduce((a, m) => a + (m.questions?.length || 0), 0),
     answeredCount: 0,
     correctCount: 0,
     completionPercent: 0,
@@ -214,7 +218,7 @@ export default function CourseWorkspace({
           className={`btn btn-sm ${activeTab === 'modules' ? 'btn-navy' : 'btn-outline-dark'}`}
           onClick={() => setActiveTab('modules')}
         >
-          <BookOpen size={16} /> Módulos do Curso ({modules.length})
+          <BookOpen size={16} /> Módulos do Curso ({safeModules.length})
         </button>
         {user && (
           <>
@@ -238,6 +242,26 @@ export default function CourseWorkspace({
           </>
         )}
       </div>
+
+      {activeTab === 'modules' && loadingModules && safeModules.length === 0 && (
+        <div className="card" style={{ margin: '24px 0 60px', textAlign: 'center', padding: 36 }}>
+          <strong style={{ color: 'var(--navy)' }}>Carregando os módulos do curso...</strong>
+        </div>
+      )}
+
+      {activeTab === 'modules' && !loadingModules && safeModules.length === 0 && (
+        <div className="card" style={{ margin: '24px 0 60px', maxWidth: 640 }}>
+          <h2 style={{ color: 'var(--crimson)', marginTop: 0 }}>Não foi possível carregar os módulos</h2>
+          <p style={{ color: 'var(--muted)' }}>
+            {bootstrapError || 'Nenhum módulo foi retornado pelo servidor.'}
+          </p>
+          {onRetryBootstrap && (
+            <button className="btn btn-primary" onClick={onRetryBootstrap}>
+              <RefreshCw size={16} /> Tentar Carregar Novamente
+            </button>
+          )}
+        </div>
+      )}
 
       {activeTab === 'modules' && currentMod && (
         <div className="course-shell">
@@ -270,7 +294,7 @@ export default function CourseWorkspace({
               Todos os Módulos Visíveis
             </div>
 
-            {modules.map((mod) => {
+            {safeModules.map((mod) => {
               const modStat = (progress.perModule || []).find((p) => p.moduleId === mod.id);
               const isActive = mod.id === currentMod.id;
               return (
@@ -487,11 +511,11 @@ export default function CourseWorkspace({
                 </div>
 
                 {/* Next Module quick button */}
-                {currentMod.order < modules.length && (
+                {currentMod.order < safeModules.length && (
                   <button
                     className="btn btn-navy btn-sm"
                     onClick={() => {
-                      const next = modules.find((m) => m.order === currentMod.order + 1) || modules[currentMod.order];
+                      const next = safeModules.find((m) => m.order === currentMod.order + 1) || safeModules[currentMod.order];
                       if (next) {
                         setActiveModuleId(next.id);
                         window.scrollTo({ top: 0, behavior: 'smooth' });

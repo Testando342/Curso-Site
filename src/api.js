@@ -29,9 +29,22 @@ async function request(path, options = {}, token = null) {
     ...options,
     headers
   });
-  const data = await res.json().catch(() => ({}));
+
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    if (res.ok) {
+      throw new Error(
+        'O servidor respondeu com HTML em vez da API JSON. No Render, certifique-se de usar "Web Service" (npm start) e não "Static Site".'
+      );
+    }
+    throw new Error(`Erro HTTP ${res.status} ao acessar ${path}`);
+  }
+
   if (!res.ok) {
-    throw new Error(data.error || `Erro HTTP ${res.status}`);
+    throw new Error(data?.error || `Erro HTTP ${res.status}`);
   }
   return data;
 }

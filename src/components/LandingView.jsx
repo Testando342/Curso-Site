@@ -53,12 +53,13 @@ const GALLERY_ITEMS = [
 
 export default function LandingView({
   settings,
-  modules,
+  modules = [],
   user,
   onOpenPreReg,
   onOpenLogin,
   onGoToCourse
 }) {
+  const safeModules = Array.isArray(modules) ? modules : [];
   const [lightbox, setLightbox] = useState(null);
   const pricing = settings?.pricing || {};
   const links = settings?.links || {};
@@ -95,7 +96,7 @@ export default function LandingView({
               </div>
               <div className="hero-bullet">
                 <CheckCircle2 size={18} color="#4ade80" style={{ flexShrink: 0, marginTop: 2 }} />
-                <span>Curso dividido em {modules.length} módulos com avaliações e Certificado QR Code</span>
+                <span>Curso dividido em {safeModules.length} módulos com avaliações e Certificado QR Code</span>
               </div>
               <div className="hero-bullet">
                 <CheckCircle2 size={18} color="#4ade80" style={{ flexShrink: 0, marginTop: 2 }} />
@@ -311,7 +312,7 @@ export default function LandingView({
           <div className="section-header">
             <h2>Estrutura do Curso Preparatório com Certificação</h2>
             <p>
-              Todos os {modules.length} módulos ficam visíveis para você estudar no seu ritmo. Ao
+              Todos os {safeModules.length} módulos ficam visíveis para você estudar no seu ritmo. Ao
               final de cada módulo há uma avaliação de 3 questões (3 alternativas cada). Para
               conquistar seu Certificado Oficial com QR Code, conclua 100% das avaliações com
               aproveitamento superior a 90%.
@@ -319,7 +320,7 @@ export default function LandingView({
           </div>
 
           <div className="cards-grid">
-            {modules.map((mod) => (
+            {safeModules.map((mod) => (
               <div key={mod.id} className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                 <div>
                   <span
